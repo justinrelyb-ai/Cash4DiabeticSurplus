@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surplus Diabetic Supplies — Donate or List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal:     #0d9488;
+      --teal-lt:  #ccfbf1;
+      --cream:    #fdfaf6;
+      --ink:      #1c2b2a;
+      --muted:    #5f7370;
+      --border:   #d1e8e4;
+      --error:    #dc2626;
+      --success:  #059669;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    h1, h2, .serif {
+      font-family: 'DM Serif Display', serif;
+    }
+
+    /* ── Header strip ── */
+    .header-strip {
+      background: linear-gradient(135deg, #134e4a 0%, #0f766e 60%, #0d9488 100%);
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 32px rgba(13,148,136,.08), 0 1px 4px rgba(0,0,0,.04);
+    }
+
+    /* ── Inputs ── */
+    .field-label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .4rem;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: .75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: .65rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      color: var(--ink);
+      background: #f8fffe;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13,148,136,.15);
+      background: #fff;
+    }
+
+    .field-input.error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(220,38,38,.12);
+    }
+
+    .field-error {
+      font-size: .8rem;
+      color: var(--error);
+      margin-top: .3rem;
+      display: none;
+    }
+
+    .field-error.visible { display: block; }
+
+    textarea.field-input { resize: vertical; min-height: 120px; }
+
+    /* ── Submit button ── */
+    .btn-submit {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      padding: .9rem 2rem;
+      border: none;
+      border-radius: .75rem;
+      cursor: pointer;
+      width: 100%;
+      letter-spacing: .02em;
+      transition: transform .15s, box-shadow .15s, filter .15s;
+      box-shadow: 0 4px 16px rgba(13,148,136,.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(13,148,136,.4);
+      filter: brightness(1.06);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-submit:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: .5rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Success panel ── */
+    #successPanel {
+      display: none;
+      animation: fadeUp .5s ease both;
+    }
+
+    #successPanel.show { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Trust badges ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .badge svg { color: var(--teal); flex-shrink: 0; }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Fade-in sections ── */
+    .fade-in {
+      animation: fadeUp .6s ease both;
+    }
+    .fade-in:nth-child(2) { animation-delay: .1s; }
+    .fade-in:nth-child(3) { animation-delay: .2s; }
+
+    /* ── Required asterisk ── */
+    .req { color: var(--teal); }
+
+    /* ── Announcement bar ── */
+    .announce {
+      background: var(--teal-lt);
+      color: #0f5c55;
+      font-size: .82rem;
+      font-weight: 500;
+      text-align: center;
+      padding: .55rem 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Announcement -->
+  <div class="announce">
+    🤝 Helping connect surplus supplies with people who need them — at no cost.
+  </div>
+
+  <!-- Header -->
+  <header class="header-strip px-4 py-10 text-center">
+    <p class="text-teal-200 text-sm font-medium tracking-widest uppercase mb-2">Community Resource</p>
+    <h1 class="text-white text-3xl md:text-4xl mb-3" style="font-family:'DM Serif Display',serif;">
+      List Your Surplus<br/>Diabetic Supplies
+    </h1>
+    <p class="text-teal-100 text-base max-w-md mx-auto leading-relaxed">
+      Have extra insulin, test strips, CGM sensors, or other diabetes supplies?
+      List them here so someone in need can use them.
+    </p>
+  </header>
+
+  <!-- Main content -->
+  <main class="max-w-xl mx-auto px-4 py-8 space-y-6">
+
+    <!-- Info card -->
+    <div class="card p-5 fade-in flex gap-4 items-start">
+      <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center" style="background:var(--teal-lt);">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#0d9488" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20A10 10 0 0012 2z"/>
+        </svg>
+      </div>
+      <div>
+        <p class="font-semibold text-sm mb-1">How it works</p>
+        <p class="text-sm" style="color:var(--muted); line-height:1.6;">
+          Fill out the form below. We'll review your listing and reach out via phone to coordinate a safe handoff.
+          <strong style="color:var(--ink);">Never sell or donate expired supplies.</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- Form card -->
+    <div class="card p-6 md:p-8 fade-in">
+
+      <!-- SUCCESS STATE -->
+      <div id="successPanel">
+        <div class="text-center py-6">
+          <div class="mx-auto mb-4 w-16 h-16 rounded-full flex items-center justify-center" style="background:var(--teal-lt);">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="#059669" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h2 class="text-2xl mb-2" style="color:var(--success);">Listing Submitted!</h2>
+          <p class="text-sm mb-6" style="color:var(--muted); line-height:1.7;">
+            Thank you for your generosity. We'll review your listing and follow up within <strong>1–2 business days</strong> to arrange the handoff.
+          </p>
+          <button onclick="resetForm()" class="btn-submit" style="max-width:240px; margin:auto;">
+            Submit Another Listing
+          </button>
+        </div>
+      </div>
+
+      <!-- FORM STATE -->
+      <form id="supplyForm" novalidate>
+        <h2 class="text-xl mb-6" style="font-family:'DM Serif Display',serif;">Your Contact Information</h2>
+
+        <!-- Name -->
+        <div class="mb-5">
+          <label for="name" class="field-label">Full Name <span class="req">*</span></label>
+          <input id="name" name="name" type="text" class="field-input" placeholder="Jane Smith" autocomplete="name" />
+          <span class="field-error" id="nameErr">Please enter your full name.</span>
+        </div>
+
+        <!-- Phone -->
+        <div class="mb-5">
+          <label for="phone" class="field-label">Phone Number <span class="req">*</span></label>
+          <input id="phone" name="phone" type="tel" class="field-input" placeholder="(555) 867-5309" autocomplete="tel" />
+          <span class="field-error" id="phoneErr">Please enter a valid phone number.</span>
+        </div>
+
+        <hr class="divider my-6" />
+        <h2 class="text-xl mb-1" style="font-family:'DM Serif Display',serif;">Supply Details</h2>
+        <p class="text-sm mb-5" style="color:var(--muted);">Be as specific as possible — brand, quantity, and condition all help.</p>
+
+        <!-- Supplies -->
+        <div class="mb-5">
+          <label for="supplies" class="field-label">Type of Supplies <span class="req">*</span></label>
+          <textarea id="supplies" name="supplies" class="field-input" placeholder="e.g. Dexcom G6 sensors (3 boxes), Humalog 100u/mL pens (2 unused), FreeStyle Lite test strips (200 ct)…"></textarea>
+          <span class="field-error" id="suppliesErr">Please describe the supplies you have available.</span>
+        </div>
+
+        <!-- Expiration Dates -->
+        <div class="mb-5">
+          <label for="expiration" class="field-label">Expiration Date(s) <span class="req">*</span></label>
+          <input id="expiration" name="expiration" type="text" class="field-input" placeholder="e.g. Sensors: 08/2026 · Pens: 11/2025" />
+          <p class="text-xs mt-1" style="color:var(--muted);">List the expiration date for each item. Expired supplies cannot be listed.</p>
+          <span class="field-error" id="expirationErr">Please provide at least one expiration date.</span>
+        </div>
+
+        <!-- Additional notes (optional) -->
+        <div class="mb-7">
+          <label for="notes" class="field-label">Additional Notes <span class="text-xs font-normal normal-case" style="color:var(--muted);">(optional)</span></label>
+          <textarea id="notes" name="notes" class="field-input" style="min-height:80px;" placeholder="Preferred pickup/drop-off method, location area, anything else we should know…"></textarea>
+        </div>
+
+        <!-- Consent checkbox -->
+        <label class="flex items-start gap-3 mb-6 cursor-pointer">
+          <input id="consent" name="consent" type="checkbox" class="mt-1 flex-shrink-0 accent-teal-600 w-4 h-4" />
+          <span class="text-sm" style="color:var(--muted); line-height:1.6;">
+            I confirm all listed supplies are <strong style="color:var(--ink);">unexpired</strong> and I understand my contact information will only be used to coordinate this donation.
+          </span>
+        </label>
+        <span class="field-error" id="consentErr">Please confirm your supplies are unexpired and accept the terms.</span>
+
+        <!-- Submit -->
+        <button id="submitBtn" type="submit" class="btn-submit" disabled>
+          Submit Listing
+        </button>
+
+        <p class="text-center text-xs mt-4" style="color:var(--muted);">
+          We'll never share your information or contact you for anything unrelated to your listing.
+        </p>
+      </form>
+    </div>
+
+    <!-- Trust badges -->
+    <div class="fade-in flex flex-wrap justify-center gap-5 pb-6">
+      <span class="badge">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0-1.657 1.343-3 3-3s3 1.343 3 3v1H9v-1c0-1.657 1.343-3 3-3z"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg>
+        Secure & private
+      </span>
+      <span class="badge">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        Community-run
+      </span>
+      <span class="badge">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        100% free to list
+      </span>
+    </div>
+
+  </main>
+
+  <footer class="text-center text-xs pb-8" style="color:var(--muted);">
+    &copy; 2026 Surplus Diabetic Supplies Network · Questions? Email <a href="mailto:hello@yourdomain.com" style="color:var(--teal);">hello@yourdomain.com</a>
+  </footer>
+
+<script>
+  // ── CONFIG ──────────────────────────────────────────────────────────────────
+  // Replace this URL with your own Formspree endpoint:
+  //   1. Go to https://formspree.io and create a free account.
+  //   2. Create a new form and copy your endpoint (looks like https://formspree.io/f/xxxxxxxx).
+  //   3. Paste it below.
+  const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+  // ────────────────────────────────────────────────────────────────────────────
+
+  const form       = document.getElementById("supplyForm");
+  const submitBtn  = document.getElementById("submitBtn");
+  const successPanel = document.getElementById("successPanel");
+  const consent    = document.getElementById("consent");
+
+  // Enable button only when consent is checked
+  consent.addEventListener("change", () => {
+    submitBtn.disabled = !consent.checked;
+  });
+
+  // Live phone formatting
+  const phoneInput = document.getElementById("phone");
+  phoneInput.addEventListener("input", () => {
+    let val = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+    if (val.length >= 7)      val = `(${val.slice(0,3)}) ${val.slice(3,6)}-${val.slice(6)}`;
+    else if (val.length >= 4) val = `(${val.slice(0,3)}) ${val.slice(3)}`;
+    else if (val.length >= 1) val = `(${val}`;
+    phoneInput.value = val;
+    clearError("phone", "phoneErr");
+  });
+
+  // Validation helpers
+  function showError(fieldId, errId) {
+    document.getElementById(fieldId).classList.add("error");
+    document.getElementById(errId).classList.add("visible");
+  }
+
+  function clearError(fieldId, errId) {
+    document.getElementById(fieldId).classList.remove("error");
+    document.getElementById(errId).classList.remove("visible");
+  }
+
+  function clearSpecial(errId) {
+    document.getElementById(errId).classList.remove("visible");
+  }
+
+  ["name","phone","supplies","expiration"].forEach(id => {
+    const errMap = { name:"nameErr", phone:"phoneErr", supplies:"suppliesErr", expiration:"expirationErr" };
+    document.getElementById(id).addEventListener("input", () => clearError(id, errMap[id]));
+  });
+
+  function validate() {
+    let ok = true;
+    const name       = document.getElementById("name").value.trim();
+    const phone      = document.getElementById("phone").value.replace(/\D/g,"");
+    const supplies   = document.getElementById("supplies").value.trim();
+    const expiration = document.getElementById("expiration").value.trim();
+
+    if (!name)              { showError("name","nameErr");       ok = false; }
+    if (phone.length < 10)  { showError("phone","phoneErr");     ok = false; }
+    if (!supplies)          { showError("supplies","suppliesErr"); ok = false; }
+    if (!expiration)        { showError("expiration","expirationErr"); ok = false; }
+    if (!consent.checked)   { clearSpecial("consentErr"); document.getElementById("consentErr").classList.add("visible"); ok = false; }
+
+    return ok;
+  }
+
+  // Form submission
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    // Button loading state
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<span class="spinner"></span> Submitting…`;
+
+    const payload = {
+      name:       document.getElementById("name").value.trim(),
+      phone:      document.getElementById("phone").value.trim(),
+      supplies:   document.getElementById("supplies").value.trim(),
+      expiration: document.getElementById("expiration").value.trim(),
+      notes:      document.getElementById("notes").value.trim(),
+    };
+
+    try {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body:    JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        // Show success
+        form.style.display = "none";
+        successPanel.classList.add("show");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        throw new Error("Server error");
+      }
+    } catch (err) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = "Submit Listing";
+      alert("Something went wrong. Please try again or email us directly.");
+    }
+  });
+
+  function resetForm() {
+    form.reset();
+    form.style.display = "";
+    successPanel.classList.remove("show");
+    submitBtn.disabled  = true;
+    submitBtn.innerHTML = "Submit Listing";
+    // Clear all error states
+    ["name","phone","supplies","expiration"].forEach(id => {
+      const errMap = { name:"nameErr", phone:"phoneErr", supplies:"suppliesErr", expiration:"expirationErr" };
+      clearError(id, errMap[id]);
+    });
+    document.getElementById("consentErr").classList.remove("visible");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+</script>
+</body>
+</html>
